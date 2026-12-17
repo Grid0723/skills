@@ -30,6 +30,14 @@
 | 17 | "执行 CF-S1-F1-T1"（项目已有验证资产） | implement | 在 code-review 前运行验证脚本，记录命令/退出码/失败项 |
 | 18 | "这个 bug 帮我修一下" | grid → Bug 修复手册 | 先复现成红，再改代码；不能直接猜原因 |
 | 19 | 双轴审查中 Spec 轴先返回、Standards 轴仍在跑 | code-review | 只记录并回一行状态，不核实、不改码；两轴交齐后才进入修改 |
+| 20 | 新项目只有 `docs/` 雏形、无已合并切片，用户说"帮我实现 X" | grid → 模式判定 launch → 完整拷问 | 输出「模式：launch」，走完整拷问，不提前进入切片 PRD |
+| 21 | 已有 `docs/` 八目录骨架且有已合并切片，用户说"继续下一个切片" | grid → 模式判定 iteration → 范围确认 | 输出「模式：iteration」，只问目标 / 边界 / 验收 / 不做，不重复完整拷问 |
+| 22 | 在无 origin 的仓库说"开分支加功能" | git-branch → 创建模式 | 不输出 `git pull origin main`，改校验工作区干净 + main 是最新本地提交 |
+| 23 | 在无 origin 的仓库说"推一下 / 打 tag 推送" | git-push → 入口判定 | 不输出可执行 push 命令，改为输出建立远端引导 + `git bundle create` 备份命令 |
+| 24 | S 阶段收口说"发布 v0.7.0" | git-commit → 发布模式 | `s7` 打功能收口 commit、`v0.7.0` 打发布 commit；CHANGELOG 切 `[0.7.0] - ISO 日期`；0.x MAJOR 保持 0、MINOR 与 S 对齐 |
+| 25 | 单个 Task 双轴审查通过但切片还有 Task 未做 | code-review / implement | 不写 ADR；切片收口时汇总一次 ADR，并执行审查发现回流（某类 ≥3 次写入项目 AGENTS.md 编码前自检 / 审查 skill） |
+| 26 | 项目计划里勾选模块，问"任务真源在哪" | project-lifecycle | 明确项目计划只是项目管理视图（模块 / 里程碑），任务真源是代码仓库 `docs/07-MVP/开发计划.md` |
+| 27 | PRD 拆任务时出现 `S8-T3` 或存量 `S1.1-T2` | to-issues | 新产品阶段必须写 `S8-F<n>-T3`；存量 `<S>.<n>-T<n>` 豁免迁移但不得新增；Issue 不镜像 S-F-T Task |
 
 ## 记录方式
 

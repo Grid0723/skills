@@ -21,7 +21,8 @@ description: Git 提交与 CHANGELOG 治理——提交时机、信息格式、�
 | 用户请求 | 模式 |
 |---|---|
 | 提交 / commit / 拟提交信息 | 提交模式 |
-| 检查 CHANGELOG / 版本号 / 发版 | CHANGELOG 模式 |
+| 检查 CHANGELOG / 版本号 | CHANGELOG 模式 |
+| 发布 / 打 tag / 发版 | 发布模式（在 CHANGELOG 模式之后） |
 
 ## 提交模式
 
@@ -67,14 +68,20 @@ git diff --stat
 
 ### 5. 拟提交信息并等待确认
 
-格式：
+格式（有任务编号时统一用括号 scope）：
 
 ```text
-<type>: <简短描述>
+<type>(<S>[-F<n>]-T<n>): <简短描述>
 
 - 变更点 1
 - 变更点 2
 ```
+
+- 产品切片：`feat(S7-F14-T1): 新增检索 golden 评测`
+- 横切阶段：`refactor(E1-T3): 拆分 store 模块`
+- 禁止再出现 `IOT-S7-F11-T1` 这类带项目码的前缀（单项目仓库不需要）
+- 存量提交不改
+- 无任务编号时退回 `<type>: <简短描述>`
 
 展示完整信息（含类型前缀与变更点），**等用户确认**后再执行。
 
@@ -132,7 +139,7 @@ git commit
 | `feat!` / `BREAKING CHANGE` | 主版本号 X |
 | `refactor` / `docs` / `chore` / `style` / `test` | 无（除非累计显著变更） |
 
-递增示例：`1.9.1 → 1.10.0 → 2.0.0`（禁止前导零）。主版本为 0 时属开发期，每次发行递增次版本号。
+递增示例：`1.9.1 → 1.10.0 → 2.0.0`（禁止前导零）。主版本为 0 时属开发期，递增规则见发布模式「SemVer 递增规则」：0.x 的 MAJOR 固定为 0，MINOR 与 S 阶段对齐。
 
 ### 坏实践
 
@@ -140,6 +147,59 @@ git commit
 - 只记部分变更
 - 忽略弃用/移除条目
 - 使用区域日期格式
+
+## 发布模式
+
+在 CHANGELOG 模式校验通过之后执行发布：打 tag + 递增版本号 + 切 CHANGELOG 段落。
+
+### 1. tag 命名空间
+
+| 类型 | 命名 | 示例 | 用途 |
+|---|---|---|---|
+| 里程碑（阶段） | 无 `v` 前缀 | `s7`、`e1`、`c1`、`q1` | 阶段锚点，**必打** |
+| 里程碑（切片） | 无 `v` 前缀 | `s7-f14-retrieval` | 切片锚点，**可选** |
+| 发布 | `v` 前缀 | `v0.7.0` | 版本锚点，必打 |
+
+同一收口点默认两个 tag 打在同一 commit 上。**例外**：发布动作产生独立 commit（CHANGELOG 切段 + 版本号）时，里程碑 tag 打功能收口 commit、发布 tag 打发布 commit；两者用 `git log --decorate --oneline` 可读，`git describe --match 'v*'` 仍只取发布版本。
+
+### 2. SemVer 递增规则（严格符合 SemVer）
+
+| 位 | 0.x 阶段 | 1.0.0 之后 | 触发点 |
+|---|---|---|---|
+| MAJOR | **固定为 0，不递增** | 不兼容变更 +1 | 见下方 1.0.0 触发 |
+| MINOR | S 阶段收口 +1 | 新增能力 +1 | S 收口 |
+| PATCH | 已发布版本上的独立修复 +1 | 同左 | 独立 hotfix |
+
+- **0.x 阶段** `minor` 与 S 号对齐：S7 → `0.7.0`；S 跳号时版本同跳（`0.7.0` → `0.9.0`），不连续是允许的；新项目初始化先打 `v0.0.1`，S1 收口再打 `v0.1.0`
+- **1.0.0 起版本号与 S 号脱钩**，按 SemVer 语义递增（新增能力 minor +1、不兼容 major +1、修复 patch +1）
+- 0.x 期间破坏性变更走 MINOR，但 CHANGELOG 必须标 `[BREAKING]`（SemVer 规范允许 0.y.z 的 minor 含 breaking）
+- 横切阶段（E/C/Q/D）不产生发布 tag，变更累积到下一个 S 收口一起发布；若含 breaking，在该 S 的 CHANGELOG 标注
+
+### 3. 发布 checklist
+
+```text
+1. 确认 S 阶段所有 Task [x] 或 [~]（[~] 需满足 to-issues 的关闭规范）
+2. CHANGELOG 的 [Unreleased] 切出 ## [x.y.z] - YYYY-MM-DD
+3. 破坏性变更在 ### Changed 标 [BREAKING]
+4. pyproject.toml 的 version 同步为 x.y.z（uv 项目同时 uv lock 并 uv lock --check）
+5. commit：chore: 发布 vX.Y.Z
+6. annotated tag：git tag -a s7 <S 最后功能 commit> -m "S7 技术文档库 F1～F16"
+7. annotated tag：git tag -a v0.7.0 HEAD -m "S7 收口"
+8. （可选）无远端时：git bundle create <name>.bundle --all
+```
+
+### 4. 1.0.0 触发：人工设定
+
+不设固定门槛，**以人工设定为准**：由维护者判断项目是否进入稳定期后手动打 `v1.0.0`，不按自动条件判定。
+
+判断时可参考（非门槛）：
+
+| 信号 | 含义 |
+|---|---|
+| 核心链路稳定 | 所有已立项 S 阶段收口，连续运行数天无需人工干预 |
+| 契约冻结 | CLI 命令面、MCP 工具签名、DB schema 基本不再变动 |
+| 验证资产齐备 | `scripts/verify.*` 全绿 |
+| 数据可迁移 | 已有真实 vault / DB 数据，升级路径明确 |
 
 ## 边界
 

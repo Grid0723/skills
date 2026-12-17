@@ -6,6 +6,22 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`engineering/grid` 双模式 + 档位**：路由前先判 launch（从零建）/ iteration（持续迭代），新增 L1 轻量 / L2 迭代默认 / L3 重档位；Bug 修复 / 重构 / 配置变更保留为 L1/L2 内子类型；iteration 只问 Decisions（目标 / 边界 / 验收 / 不做）
+- **`git/git-commit` 发布模式**：里程碑 tag 无 `v`（`s7`）/ 发布 tag 带 `v`（`v0.7.0`）命名空间；0.x 阶段 MAJOR 固定为 0、MINOR 与 S 号对齐、1.0.0 人工设定；发布 checklist；提交前缀统一 `<type>(<S>[-F<n>]-T<n>): <描述>`（单项目不带项目码）
+- **`project/project-lifecycle` 定位**：`项目计划.md` = 项目管理视图（模块 / 里程碑 / 看板聚合），不是任务真源，任务真源永远是代码仓库 `docs/07-MVP/开发计划.md`
+- **`engineering/verification` 本地 CLI + DB 骨架**：三条硬约束（tmp 隔离 / `--only` / skip 打印原因且默认非 0 或 `--allow-skip`）；新增验收清单模式降级（`docs/08-Testing/切片验收.md`，无退出码、不能进 CI）
+- **`evals/cases.md`** — 新增 #20～#27（launch / iteration、无远端分支与 push、发布模式、审查回流、项目计划定位、编号与 Issue 边界）
+
+### Changed
+
+- **`engineering/to-issues`**：编号规则收敛为 `<S 阶段>[-F 功能]-T<任务>`（S 必填只增不减、产品阶段 F 必填、横切 E/C/Q/D 可省 F、存量 `<S>.<n>-T<n>` 豁免不得新增、单项目不写项目码）；新增 Issue 与 S-F-T 边界（只收 `debt` / `feedback` / `decision` 三类）；新增 `[~]` 三条允许条件；补切片 PRD 与功能 PRD 边界
+- **`engineering/to-prd`**：默认一个切片一份切片 PRD，功能有独立可验收目标与门槛才拆功能 PRD（如 S7-F15/F16）
+- **`engineering/code-review` + `engineering/implement`**：每 Task 双轴审查；ADR 每切片收口一次落盘（架构级决策例外）；批量模式第 3 步新增「审查发现回流」（某类 ≥3 次 → 项目 AGENTS.md 编码前自检或项目审查 skill；风格类交给 linter）
+- **`git/git-branch` + `git/git-push`**：`main` 唯一长期、分支粒度=切片（≤1 周）、`fix/*` 从 main 拉 / `hotfix/*` 从最新 `v*` tag 拉、`merge --no-ff`、无远端条件化（不输出 pull/push，改 bundle 备份 + 建立远端引导）
+- **使用手册**：Grid 章节补模式判定 / 档位 / 编号 / 审查回流 / 版本锚点；`skills/docs/Grid Skills 使用手册.md` 同步
+
 ## [2.3.2] - 2026-12-06
 
 ### Fixed

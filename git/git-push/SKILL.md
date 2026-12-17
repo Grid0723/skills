@@ -15,11 +15,24 @@ description: Git 推送——推前检查、领先/落后判定、失败处理�
 | **领先/落后检测** | ahead 有未推 commit；behind 远程有新 commit |
 | **干净推送** | 只推已提交内容，不携带未提交改动 |
 
+## 入口判定
+
+```text
+无 origin → 不输出 push 命令，改为输出「建立远端」引导 + bundle 备份命令
+有 origin → 走现有流程
+```
+
 ## 推前检查
 
 ### 1. 确认远程存在
 
-`git remote -v` 为空 → 纯本地仓库，不 push，提示用户或建议添加远程。
+`git remote -v` 为空 → 纯本地仓库，**不输出 push 命令**，改为输出：
+
+```bash
+git bundle create iotower-<date>.bundle --all   # 至少先做 bundle 备份
+git remote add origin <url>                     # 建立远端后另行触发
+git push -u origin main
+```
 
 ### 2. 确认工作区干净
 
@@ -56,15 +69,17 @@ git push -u origin <branch> # 首次推送，建立跟踪
 
 ## 发布 tag 推送
 
-版本号本体不带 `v`（`1.2.0`），tag 名带 `v` 是惯例：
+tag 命名空间与 `git-commit` 发布模式一致：里程碑无 `v`（`s7`），发布带 `v`（`v0.7.0`），都用 annotated tag：
 
 ```bash
-git tag v1.2.0 -m "Release version 1.2.0"
-git push origin v1.2.0
+git tag -a s7 2ad1ee0 -m "S7 技术文档库 F1～F16"   # 阶段锚点
+git tag -a v0.7.0 HEAD -m "S7 收口"               # 版本锚点
+git push origin v0.7.0
 git push --tags   # 慎用，确认无脏 tag
 ```
 
-发布流程：`git-commit` 提交 → `git-commit` 的 CHANGELOG 模式更新 → 打 tag 推送。tag 名与 CHANGELOG 版本号必须一致（`v1.2.0` ↔ `[1.2.0]`）。
+发布流程：`git-commit` 提交 → `git-commit` 的 CHANGELOG 模式更新 → 发布模式切段与打 tag → 推送。tag 名与 CHANGELOG 版本号必须一致（`v0.7.0` ↔ `[0.7.0]`）；推送前后各跑一次 `git tag --list` 与 `git describe --match 'v*'`。
+无 origin 时本节命令只作为「建立远端」后的引导，不直接输出可执行的 push。
 
 ## 边界
 
@@ -74,6 +89,7 @@ git push --tags   # 慎用，确认无脏 tag
 
 ## Gotchas
 
+- 无 origin 仍输出 `git push` → 不可执行，先给 bundle 备份 + 建立远端引导
 - 工作区有未提交改动就 push → 先提交或明确告知用户"不会推这些内容"
 - behind 状态直接 push → 必然 rejected，先 `pull --rebase`
 - 打了 tag 却没推 → `git push` 不会自动推 tag，必须显式 `push origin vX.Y.Z`

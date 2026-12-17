@@ -182,7 +182,7 @@ exit ([int]($failed.Count -gt 0))
 |---|---|
 | 成功 | 退出码 0，打印 `N/N 通过` |
 | 失败 | 退出码非 0，每个失败项打印 `[FAIL] <功能名>: <原因>` |
-| 跳过 | 打印 `[SKIP] <功能名>: <原因>`；全部跳过时仍返回非 0，避免"静默绿" |
+| 跳过 | 打印 `[SKIP] <功能名>: <原因>`；默认退出码非 0，只有显式 `--allow-skip` 才返回 0，避免"静默绿" |
 | 日志 | 输出到 stdout/stderr，便于 agent 截取证据片段 |
 
 ## 四、CI 接入
@@ -221,7 +221,89 @@ check_roundtrip()
 
 功能地图的「触达方式」写示例命令（如 `python examples/roundtrip.py`），期望结果写可判断的输出。
 
-## 六、与 implement 的接入
+## 六、本地 CLI + 数据库项目骨架（Python）
+
+三条硬约束：tmp 隔离、`--only` 单跑、skip 可见（原因 + 默认非 0 / `--allow-skip`）。骨架要点：
+
+```python
+import argparse
+import contextlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+SKIP_REASONS = {"ASR": "需要 GPU 与本地模型", "LLM": "需要外部 API 凭证"}
+CHECKS = {"建库": check_db_init, "入队": check_enqueue, "提取": check_extract}
+ALL_CHECKS = (*CHECKS, *SKIP_REASONS)
+
+
+class TmpEnv:
+    """每个检查一份独立 tmp 配置 / DB / vault，teardown 时清理。"""
+
+    def __init__(self) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="verify-"))
+        self.config = self.root / "iotower.toml"
+        self.db = self.root / "data" / "iotower.db"
+        self._write_config()  # 所有路径都写 tmp 绝对路径，绝不指向真实 data/
+
+    def run(self, *args: str) -> subprocess.CompletedProcess[str]:
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith("IOTOWER_")}
+        return subprocess.run(
+            [sys.executable, "-m", "iotower", *args],
+            cwd=self.root, env=env, text=True, capture_output=True,
+        )
+
+    def cleanup(self) -> None:
+        with contextlib.suppress(Exception):
+            self.run("daemon", "stop")  # 中途失败也先停 tmp 实例
+        shutil.rmtree(self.root, ignore_errors=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", metavar="功能名")
+    parser.add_argument("--allow-skip", action="store_true")
+    args = parser.parse_args(argv)
+    if args.only is not None and args.only not in ALL_CHECKS:
+        print("可用功能名：" + " / ".join(ALL_CHECKS), file=sys.stderr)
+        return 2
+    selected = (args.only,) if args.only else ALL_CHECKS
+    skipped = []
+    for name in selected:
+        if name in SKIP_REASONS:
+            print(f"[SKIP] {name}：{SKIP_REASONS[name]}")
+            skipped.append(name)
+            continue
+        env = TmpEnv()
+        try:
+            CHECKS[name](env)
+            print(f"[PASS] {name}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"[FAIL] {name}：{exc}")
+            return 1
+        finally:
+            env.cleanup()
+    if skipped and not args.allow_skip:
+        return 2
+    return 0
+```
+
+功能地图每条另补「失败定位」与「skip 条件」两列；真实项目脚本可直接参考 IOTower 的 `scripts/verify.py`（8 条核心路径 + TUI + 4 项 skip）。
+
+## 七、验收清单模式（降级）
+
+纯 UI / 强外部依赖项目允许只建 `docs/08-Testing/切片验收.md`（操作步骤 + 期望），但文件头必须标注：
+
+```text
+验收模式：人工清单（无退出码，不能进 CI）
+```
+
+有可执行驱动脚本之前，不得把验收清单声称为自动验证资产。
+
+## 八、与 implement 的接入
 
 ```text
 implement 单任务：
