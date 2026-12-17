@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-17
+
 ### Added
 
 - **`engineering/grid` 双模式 + 档位**：路由前先判 launch（从零建）/ iteration（持续迭代），新增 L1 轻量 / L2 迭代默认 / L3 重档位；Bug 修复 / 重构 / 配置变更保留为 L1/L2 内子类型；iteration 只问 Decisions（目标 / 边界 / 验收 / 不做）
@@ -21,6 +23,7 @@
 - **`engineering/code-review` + `engineering/implement`**：每 Task 双轴审查；ADR 每切片收口一次落盘（架构级决策例外）；批量模式第 3 步新增「审查发现回流」（某类 ≥3 次 → 项目 AGENTS.md 编码前自检或项目审查 skill；风格类交给 linter）
 - **`git/git-branch` + `git/git-push`**：`main` 唯一长期、分支粒度=切片（≤1 周）、`fix/*` 从 main 拉 / `hotfix/*` 从最新 `v*` tag 拉、`merge --no-ff`、无远端条件化（不输出 pull/push，改 bundle 备份 + 建立远端引导）
 - **使用手册**：Grid 章节补模式判定 / 档位 / 编号 / 审查回流 / 版本锚点；`skills/docs/Grid Skills 使用手册.md` 同步
+- **Gotchas 回填**：`grid` / `implement` / `verification` / `git-commit` 补充防踩坑条目（`35a8ae1`）
 
 ## [2.3.2] - 2026-12-06
 
