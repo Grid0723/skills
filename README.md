@@ -99,4 +99,4 @@ npx skills@latest update
 
 ## 版本
 
-**v2.4.0** · 37 个 skill · 2026-12-17
+**v2.4.1** · 37 个 skill · 2026-12-17

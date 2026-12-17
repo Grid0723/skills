@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-17
+
+### Fixed
+
+- **`engineering/verification/references/verification-assets.md`**：修正 Node / Python / PowerShell 的 `--offline` 示例——skip 打印原因且不计入通过，默认退出码非 0，只有显式 `--allow-skip`（PowerShell `-AllowSkip`）才返回 0；与 §三 退出码约定和本地 CLI + DB 骨架一致
+
 ## [2.4.0] - 2026-12-17
 
 ### Added

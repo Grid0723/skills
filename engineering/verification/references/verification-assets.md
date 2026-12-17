@@ -45,16 +45,22 @@
 
 ```js
 // 一键验证：按功能地图顺序跑冒烟项，任一失败即非零退出。
-// 用法：node scripts/verify.mjs [--offline]
+// 用法：node scripts/verify.mjs [--offline] [--allow-skip]
 import { spawnSync } from "node:child_process";
 
 const offline = process.argv.includes("--offline");
+const allowSkip = process.argv.includes("--allow-skip");
 const results = [];
 
-// 每个冒烟项：name + 执行函数；失败时记录功能名，不中断后续收集
+// 每个冒烟项：name + 执行函数；函数返回跳过原因字符串表示 skip，不计入通过
 async function check(name, fn) {
   try {
-    await fn();
+    const skipReason = await fn();
+    if (skipReason) {
+      results.push({ name, skipped: true });
+      console.log(`[SKIP] ${name}：${skipReason}`);
+      return;
+    }
     results.push({ name, ok: true });
     console.log(`[PASS] ${name}`);
   } catch (err) {
@@ -69,10 +75,7 @@ await check("应用启动", async () => {
 });
 
 await check("用户登录", async () => {
-  if (offline) {
-    console.log("[SKIP] 用户登录：--offline");
-    return;
-  }
+  if (offline) return "--offline";
   const res = await fetch("http://localhost:3000/api/login", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -81,21 +84,28 @@ await check("用户登录", async () => {
   if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
 });
 
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} 通过`);
-// 任一失败即非零退出，CI 与 agent 都靠这个判定
-process.exit(failed.length === 0 ? 0 : 1);
+const passed = results.filter((r) => r.ok);
+const skipped = results.filter((r) => r.skipped);
+const failed = results.filter((r) => !r.ok && !r.skipped);
+console.log(`\n${passed.length}/${results.length} 通过（跳过 ${skipped.length}）`);
+// 失败优先；skip 默认非零，只有显式 --allow-skip 才放行
+if (failed.length > 0) process.exit(1);
+process.exit(skipped.length > 0 && !allowSkip ? 2 : 0);
 ```
 
 ### Python（`scripts/verify.py`）
 
 ```python
-"""一键验证：按功能地图顺序跑冒烟项，任一失败即非零退出。"""
-import os
+"""一键验证：按功能地图顺序跑冒烟项，任一失败即非零退出。
+
+用法：python scripts/verify.py [--offline] [--allow-skip]
+"""
 import sys
 
 import httpx
 
+OFFLINE = "--offline" in sys.argv
+ALLOW_SKIP = "--allow-skip" in sys.argv
 RESULTS = []
 
 
@@ -103,11 +113,15 @@ def check(name):
     """装饰器：记录单个冒烟项的结果，失败不中断后续项。"""
     def wrap(fn):
         try:
-            fn()
-            RESULTS.append((name, True))
-            print(f"[PASS] {name}")
+            skip_reason = fn()
+            if skip_reason:
+                RESULTS.append((name, "skipped", skip_reason))
+                print(f"[SKIP] {name}：{skip_reason}")
+            else:
+                RESULTS.append((name, "passed", ""))
+                print(f"[PASS] {name}")
         except Exception as exc:  # noqa: BLE001 - 验证脚本需要收集所有失败
-            RESULTS.append((name, False))
+            RESULTS.append((name, "failed", str(exc)))
             print(f"[FAIL] {name}: {exc}")
         return fn
     return wrap
@@ -121,9 +135,8 @@ def app_up():
 
 @check("用户登录")
 def login():
-    if "--offline" in sys.argv:
-        print("[SKIP] 用户登录：--offline")
-        return
+    if OFFLINE:
+        return "--offline"
     res = httpx.post(
         "http://localhost:3000/api/login",
         json={"u": "demo", "p": "demo"},
@@ -132,17 +145,21 @@ def login():
     assert res.status_code == 200, f"HTTP {res.status_code}"
 
 
-failed = [name for name, ok in RESULTS if not ok]
-print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} 通过")
-sys.exit(0 if not failed else 1)
+passed = [name for name, status, _ in RESULTS if status == "passed"]
+skipped = [name for name, status, _ in RESULTS if status == "skipped"]
+failed = [name for name, status, _ in RESULTS if status == "failed"]
+print(f"\n{len(passed)}/{len(RESULTS)} 通过（跳过 {len(skipped)}）")
+if failed:
+    sys.exit(1)
+sys.exit(2 if skipped and not ALLOW_SKIP else 0)
 ```
 
 ### PowerShell（`scripts/verify.ps1`）
 
 ```powershell
 # 一键验证：按功能地图顺序跑冒烟项，任一失败即非零退出。
-# 用法：pwsh -File scripts/verify.ps1 [-Offline]
-param([switch]$Offline)
+# 用法：pwsh -File scripts/verify.ps1 [-Offline] [-AllowSkip]
+param([switch]$Offline, [switch]$AllowSkip)
 
 $ErrorActionPreference = "Stop"
 $results = @()
@@ -150,11 +167,17 @@ $results = @()
 function Test-Step {
     param([string]$Name, [scriptblock]$Action)
     try {
-        & $Action
-        $script:results += @{ Name = $Name; Ok = $true }
-        Write-Host "[PASS] $Name"
+        # 返回非空字符串表示 skip 原因；skip 不计入通过
+        $reason = & $Action
+        if ($reason) {
+            $script:results += @{ Name = $Name; Status = "skipped"; Reason = $reason }
+            Write-Host "[SKIP] $Name：$reason"
+        } else {
+            $script:results += @{ Name = $Name; Status = "passed" }
+            Write-Host "[PASS] $Name"
+        }
     } catch {
-        $script:results += @{ Name = $Name; Ok = $false }
+        $script:results += @{ Name = $Name; Status = "failed"; Reason = $_.Exception.Message }
         Write-Host "[FAIL] $Name : $($_.Exception.Message)"
     }
 }
@@ -165,15 +188,19 @@ Test-Step "应用启动" {
 }
 
 Test-Step "用户登录" {
-    if ($Offline) { Write-Host "[SKIP] 用户登录：-Offline"; return }
+    if ($Offline) { return "--offline" }
     $body = @{ u = "demo"; p = "demo" } | ConvertTo-Json
     $res = Invoke-RestMethod -Uri "http://localhost:3000/api/login" -Method Post -Body $body -ContentType "application/json"
     if (-not $res.token) { throw "响应缺少 token" }
 }
 
-$failed = @($results | Where-Object { -not $_.Ok })
-Write-Host "`n$($results.Count - $failed.Count)/$($results.Count) 通过"
-exit ([int]($failed.Count -gt 0))
+$passed = @($results | Where-Object { $_.Status -eq "passed" })
+$skipped = @($results | Where-Object { $_.Status -eq "skipped" })
+$failed = @($results | Where-Object { $_.Status -eq "failed" })
+Write-Host "`n$($passed.Count)/$($results.Count) 通过（跳过 $($skipped.Count)）"
+if ($failed.Count -gt 0) { exit 1 }
+if ($skipped.Count -gt 0 -and -not $AllowSkip) { exit 2 }
+exit 0
 ```
 
 ## 三、退出码与输出约定
@@ -182,7 +209,7 @@ exit ([int]($failed.Count -gt 0))
 |---|---|
 | 成功 | 退出码 0，打印 `N/N 通过` |
 | 失败 | 退出码非 0，每个失败项打印 `[FAIL] <功能名>: <原因>` |
-| 跳过 | 打印 `[SKIP] <功能名>: <原因>`；默认退出码非 0，只有显式 `--allow-skip` 才返回 0，避免"静默绿" |
+| 跳过 | 打印 `[SKIP] <功能名>：<原因>`，不计入通过；默认退出码非 0，只有显式 `--allow-skip`（PowerShell `-AllowSkip`）才返回 0，避免"静默绿" |
 | 日志 | 输出到 stdout/stderr，便于 agent 截取证据片段 |
 
 ## 四、CI 接入
@@ -202,7 +229,8 @@ CI 与本地共用同一个脚本，不写第二套冒烟逻辑。
 
 **外部依赖不可用**：
 
-- 支持 `--offline`：跳过依赖外网的项，逐条打印 `[SKIP]` 与原因
+- 支持 `--offline`：跳过依赖外网的项，逐条打印 `[SKIP]` 与原因，skip 不计入通过
+- skip 默认使退出码非 0，只有显式 `--allow-skip`（PowerShell `-AllowSkip`）才返回 0
 - 不允许把失败改写为跳过；跳过必须显式声明
 
 **纯库项目（无服务入口）**：
