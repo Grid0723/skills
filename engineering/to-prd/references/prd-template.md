@@ -55,7 +55,7 @@ Seam 是"用户（或测试）可以独立感知系统工作的点"——不需�
 
 ```
 GRID 展示草案
-  ├── 用户确认 → 写入 docs/01-Requirements/PRD-xxx.md
+  ├── 用户确认 → 写入 docs/01-Requirements/PRD-<S 阶段>[-F 功能]-<slug>.md
   ├── 用户修改 → 根据反馈修正，重新展示
   └── 用户否决 → 返回 grilling 拷问阶段
 ```
@@ -63,5 +63,10 @@ GRID 展示草案
 ## 文件命名
 
 ```
-docs/01-Requirements/PRD-<英文功能名>.md
+docs/01-Requirements/PRD-<S 阶段>[-F 功能]-<slug>.md
 ```
+
+- 切片（S-F）PRD：`PRD-S1-F2-<slug>.md`（默认，一份切片一份）
+- 横切阶段（E/C/Q/D，无 F）：`PRD-E4-<slug>.md`
+- 功能 PRD：同模板同命名，用 slug 区分，在开发计划对应 F 行登记
+- 存量 PRD 不改名

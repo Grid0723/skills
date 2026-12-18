@@ -32,7 +32,7 @@ $ grid
 
 | 脊椎 | 管什么 | 典型入口 |
 |---|---|---|
-| **Grid** | 把事做出来：需求 → 方案 → 任务 → 实现 → 审查 | "帮我实现…"、"继续 CF-S1-F2-T3"、"跑完 S1" |
+| **Grid** | 把事做出来：需求 → 方案 → 任务 → 实现 → 审查 | "帮我实现…"、"继续 S1-F2-T3"、"跑完 S1" |
 | **Fabric** | 把认知留下来：捕获 → 归位 → 提炼 → 织网 | "保存这个"、"消化这篇"、"整理知识库" |
 | **Learn** | 把未知变成地图：建图 → 深挖 → 验证 → 收获 | "我要学 X"、"从零学 X" |
 
@@ -49,7 +49,7 @@ $ grid
 ### 怎么开始
 
 1. **不确定用哪条线** → 说清目标，让编排器路由。不要先想"该用哪个 skill"。
-2. **明确任务** → 直接给编排器或原子 skill：`@grid`、`@fabric`、`@learn`，或直接说"执行 CF-S1-F2-T3"。
+2. **明确任务** → 直接给编排器或原子 skill：`@grid`、`@fabric`、`@learn`，或直接说"执行 S1-F2-T3"。
 3. **想改体系** → 先读 `writing-great-skills` 元规范，再动 SKILL.md；改完跑 `evals/check-structure.ps1`。
 4. **不确定笔记规范** → 跑 `vault-lint`，先看报告再修。
 5. **不确定部署是否一致** → 跑 `setup-grid`，它只读，不会改任何文件。
@@ -219,7 +219,7 @@ skills:
 
 ## Skill 依赖的约定
 
-- 任务编号：`<项目码>-S<阶段>-F<功能>-T<任务>`
+- 任务编号：`<S 阶段>[-F 功能]-T<任务>`（单项目不写项目码）
 - 文档结构：`docs/01-Requirements` → `docs/08-Testing`（见 `doc-architecture`）
 - 提交：一个 Task 一个 commit，不自动 push
 ~~~
@@ -228,7 +228,7 @@ skills:
 
 - 项目专属 skill 只在当前目录生效；全局 skill 无需重复声明
 - `skills:` 列表随 `.agents/skills/` 增删同步
-- 项目码自定（如 APP / WEB / CLI），固定不变、阶段只增不减
+- 阶段只增不减；单项目仓库不写项目码前缀，多项目共用时才写项目码
 
 #### 已有仓库的升级清单
 
@@ -253,7 +253,7 @@ skills:
 ```text
 <S 阶段>[-F 功能]-T<任务>
 
-阶段 S：必填，只增不减（禁止 S1.5、R1）
+阶段 S：必填，只增不减（禁止新增 S1.5、R1；存量 <S>.<n>-T<n> 豁免）
 功能 F：产品阶段（S）必填；横切阶段（E/C/Q/D）可省略
 任务 T：T1、T2…（一个 Task = 一个 commit）
 存量：  <S>.<n>-T<n> 视为 F 的等价物，不强制迁移，不得新增
@@ -276,7 +276,7 @@ ADR：   ADR-001…（独立编号，3 位，不复用）
 
 ```text
 docs/
-├── 01-Requirements/   PRD-F<nn>-<功能名>.md
+├── 01-Requirements/   PRD-<S 阶段>[-F 功能]-<slug>.md
 ├── 02-Architecture/   系统架构.md + design/
 ├── 05-ADR/            0000-ADR模板.md + ADR-<nnn>-<名>.md
 ├── 06-DevOps/         部署 / 环境 / CI
@@ -415,7 +415,7 @@ graph TD
 |------|-------------|---------|--------|
 | **模式判定 + 档位** | — | 接收用户输入后立即执行 | 判定 launch / iteration 与 L1/L2/L3 + 推荐阶段序列 + 推荐项目 skill |
 | **拷问 / 范围确认** | `grilling` | launch 完整拷问；iteration 只问 Decisions（目标/边界/验收/不做）；已有项目计划时**不可跳过** | 共识（无文件产出） |
-| **PRD** | `to-prd` | launch 产功能 PRD，iteration 产 1 页切片 PRD（Bug 修复/重构/配置变更跳过）；默认切片 PRD，功能有独立可验收目标与门槛才拆功能 PRD | `docs/01-Requirements/PRD-xxx.md` |
+| **PRD** | `to-prd` | launch 产功能 PRD，iteration 产 1 页切片 PRD（Bug 修复/重构/配置变更跳过）；切片 = S-F，默认切片 PRD，功能有独立可验收目标与门槛才拆功能 PRD（同模板同命名） | `docs/01-Requirements/PRD-<S 阶段>[-F 功能]-<slug>.md` |
 | **拆 Issue / 拆任务** | `to-issues` → `git-branch` | PRD 完成后（配置变更跳过） | `docs/07-MVP/开发计划.md`（含 `依赖:`）+ 切片分支 |
 | **编码内循环** | `tdd` → `verification`（条件）→ `code-review` → `git-commit` | 逐 Task 推进；每 Task 双轴审查，切片收口落 ADR + 审查发现回流 | 代码 + 测试 + 验证证据 + 切片 ADR |
 | **超大任务规划** | `wayfinder` → `git-branch` | 仅 L3 / DevOps 级大型重构/迁移 | 共享地图 + Ticket 列表 |
@@ -706,7 +706,7 @@ Learn 与 Fabric 是**流水线前后段**，不是并列关系：
 - **功能**：将当前对话综合为 PRD 文档——不采访用户，纯综合已有讨论
 - **触发**：grilling 阶段完成、用户表示"可以了"、Grid 的 PRD 阶段
 - **输入**：对话历史中的共识
-- **输出**：`docs/01-Requirements/PRD-xxx.md`；默认一个切片一份切片 PRD，功能有独立可验收目标与门槛才拆功能 PRD（如 S7-F15/F16）
+- **输出**：`docs/01-Requirements/PRD-<S 阶段>[-F 功能]-<slug>.md`；默认一个切片（S-F）一份切片 PRD，功能有独立可验收目标与门槛才拆功能 PRD（同模板同命名，如 S7-F15/F16）
 - **协作**：被 Grid 的 PRD 阶段加载
 - **参考**：references/prd-template.md
 

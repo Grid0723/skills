@@ -97,9 +97,9 @@ iteration 模式的「范围确认」不是跳过拷问，而是**限定维度**
 
 ### 3. PRD——引用 to-prd
 
-加载 `to-prd` skill，综合对话生成 PRD 草案。launch 产功能 PRD，iteration 产 1 页切片 PRD；接缝优先——每个 seam 对应可独立验证点。
+加载 `to-prd` skill，综合对话生成 PRD 草案。launch 产功能 PRD，iteration 产 1 页切片 PRD（切片 = S-F）；命名 `PRD-<S 阶段>[-F 功能]-<slug>.md`；接缝优先——每个 seam 对应可独立验证点。
 
-- 完成标准：PRD 已写入 `docs/01-Requirements/PRD-xxx.md`
+- 完成标准：PRD 已写入 `docs/01-Requirements/PRD-<S 阶段>[-F 功能]-<slug>.md`
 
 ### 4. 拆 Issue / 拆任务——引用 to-issues
 

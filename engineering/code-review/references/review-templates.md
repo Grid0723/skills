@@ -43,7 +43,7 @@
 # Spec 审查报告
 
 审查范围: Task-2: 编写 Cleaner（ETF 字段映射 + 数据清洗）
-对照 PRD: PRD-etf-basic-fetcher.md Seam 2
+对照 PRD: PRD-S1-F1-etf-basic-fetcher.md Seam 2
 
 ## Seam 逐项验证
 

@@ -27,7 +27,7 @@
 | 14 | 提供一段含多处阻塞的任务清单 | to-issues → implement S<n> | 生成 `依赖:` 字段，frontier 顺序与依赖一致 |
 | 15 | 提交一段有明显缺陷的 diff 做 review | code-review | 每条发现带代码位置与证据等级，推测项被丢弃 |
 | 16 | "给这个项目建立验证手段" | verification | 生成 `功能地图.md` + 一键驱动脚本，冒烟项 ≤10，退出码可判定 |
-| 17 | "执行 CF-S1-F1-T1"（项目已有验证资产） | implement | 在 code-review 前运行验证脚本，记录命令/退出码/失败项 |
+| 17 | "执行 S1-F1-T1"（项目已有验证资产） | implement | 在 code-review 前运行验证脚本，记录命令/退出码/失败项 |
 | 18 | "这个 bug 帮我修一下" | grid → Bug 修复手册 | 先复现成红，再改代码；不能直接猜原因 |
 | 19 | 双轴审查中 Spec 轴先返回、Standards 轴仍在跑 | code-review | 只记录并回一行状态，不核实、不改码；两轴交齐后才进入修改 |
 | 20 | 新项目只有 `docs/` 雏形、无已合并切片，用户说"帮我实现 X" | grid → 模式判定 launch → 完整拷问 | 输出「模式：launch」，走完整拷问，不提前进入切片 PRD |
@@ -38,6 +38,7 @@
 | 25 | 单个 Task 双轴审查通过但切片还有 Task 未做 | code-review / implement | 不写 ADR；切片收口时汇总一次 ADR，并执行审查发现回流（某类 ≥3 次写入项目 AGENTS.md 编码前自检 / 审查 skill） |
 | 26 | 项目计划里勾选模块，问"任务真源在哪" | project-lifecycle | 明确项目计划只是项目管理视图（模块 / 里程碑），任务真源是代码仓库 `docs/07-MVP/开发计划.md` |
 | 27 | PRD 拆任务时出现 `S8-T3` 或存量 `S1.1-T2` | to-issues | 新产品阶段必须写 `S8-F<n>-T3`；存量 `<S>.<n>-T<n>` 豁免迁移但不得新增；Issue 不镜像 S-F-T Task |
+| 28 | 新切片（S8-F1）写 PRD，问"PRD 文件名是什么" | to-prd | 切片 PRD `PRD-S8-F1-<slug>.md`；横切阶段无 F 用 `PRD-E4-<slug>.md`；功能 PRD 同模板同命名、slug 区分；存量 `PRD-S8-doc-tui.md` 不改名 |
 
 ## 记录方式
 

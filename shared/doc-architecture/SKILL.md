@@ -14,7 +14,7 @@ description: 项目文档的标准目录架构与撰写规范——8 目录骨�
 | **文档骨架** | 初始化时创建的目录与固定入口文件，只含模板，不含具体内容 |
 | **固定入口** | 每个目录有一个约定文件（如 `系统架构.md`），Agent 先读它再按需展开 |
 | **阶段产出映射** | Grid 每个阶段有明确的 docs 写入目标 |
-| **编号体系** | `<项目码>-S<阶段>-F<功能>-T<任务>`；ADR 独立编号 |
+| **编号体系** | `<S 阶段>[-F 功能]-T<任务>`（单项目不写项目码；横切可省 F）；ADR 独立编号 |
 
 ## 标准目录
 
@@ -24,7 +24,7 @@ docs/
 ├── CHANGELOG.md              # Keep a Changelog + SemVer
 │
 ├── 01-Requirements/          # 必选
-│   └── PRD-F<nn>-<功能名>.md
+│   └── PRD-<S 阶段>[-F 功能]-<slug>.md
 ├── 02-Architecture/          # 必选
 │   ├── 系统架构.md            # 固定入口
 │   └── design/               # 按需：专题设计
@@ -57,12 +57,13 @@ docs/
 ## 编号体系
 
 ```text
-<项目码>-S<阶段>-F<功能>-T<任务>
+<S 阶段>[-F 功能]-T<任务>
 
-项目码：2–4 位大写（CF / IOT / TDX / TA / AR），固定不变
-阶段：  S1、S2、S3…（整数，只增不减；禁止 S1.5 / R1）
-功能：  F1、F2、F3…（阶段内递增，与 PRD 一一对应）
+阶段：  S1、S2、S3…（必填，只增不减；禁止新增 S1.5 / R1）
+功能：  F1、F2、F3…（阶段内递增；产品阶段 S 必填，横切阶段 E/C/Q/D 可省略；与 PRD 的对应以开发计划登记的 PRD 文件名为准）
 任务：  T1、T2、T3…（功能内递增；一个 Task = 一个 commit）
+存量：  <S>.<n>-T<n> 视为 F 的等价物，不强制迁移，不得新增
+项目码：单项目仓库不写项目码前缀
 ADR：   ADR-001…（项目内递增，3 位，不复用，与 Task 解耦）
 ```
 
@@ -70,10 +71,10 @@ ADR：   ADR-001…（项目内递增，3 位，不复用，与 Task 解耦）
 
 | 产物 | 编号 |
 |---|---|
-| 任务 | `CF-S1-F2-T3` |
-| PRD | `PRD-F02-编辑菜单.md` |
-| 分支 | `feature/CF-S1-F2` |
-| commit | `feat(CF-S1-F2-T3): 编辑菜单表单接线` |
+| 任务 | `S1-F2-T3` |
+| PRD | `PRD-S1-F2-<slug>.md` |
+| 分支 | `feature/s1-f2-<slug>` |
+| commit | `feat(S1-F2-T3): 编辑菜单表单接线` |
 | 决策 | `ADR-049` |
 
 ## 固定文件格式
@@ -101,7 +102,7 @@ ADR：   ADR-001…（项目内递增，3 位，不复用，与 Task 解耦）
 ## 风险
 ```
 
-命名：`PRD-F<nn>-<功能名>.md`；小项目可省略 F 号，但同一仓库内必须一致。
+命名：`PRD-<S 阶段>[-F 功能]-<slug>.md`；切片（S-F）PRD 为 `PRD-S<n>-F<n>-<slug>.md`，横切阶段无 F 为 `PRD-<阶段>-<slug>.md`；功能 PRD 同模板同命名，用 slug 区分；存量 PRD 不改名；同一仓库内新 PRD 必须一致。
 
 ### 05-ADR
 
@@ -143,11 +144,11 @@ S<n> · <阶段名>（进度 x/y）
 ## S1 · <阶段名>
 
 ### F1 · <功能名>
-- [ ] CF-S1-F1-T1 <任务描述> — Done when: <可验证判据>
-- [ ] CF-S1-F1-T2 <任务描述> — Done when: <可验证判据> — 依赖: CF-S1-F1-T1
+- [ ] S1-F1-T1 <任务描述> — Done when: <可验证判据>
+- [ ] S1-F1-T2 <任务描述> — Done when: <可验证判据> — 依赖: S1-F1-T1
 
 ### F2 · <功能名>
-- [ ] CF-S1-F2-T1 <任务描述> — Done when: <可验证判据> — 依赖: CF-S1-F1-T2
+- [ ] S1-F2-T1 <任务描述> — Done when: <可验证判据> — 依赖: S1-F1-T2
 ```
 
 规则：
@@ -156,7 +157,7 @@ S<n> · <阶段名>（进度 x/y）
 - 每个 Task 必须有 `Done when`
 - `依赖:` 只在存在真实阻塞时写，值为 Task ID，多个用英文逗号分隔；省略该字段视为无依赖
 - 依赖不得成环；跨功能、跨阶段的阻塞一律用完整 Task ID 表达
-- 一个功能一个分支（`feature/<项目码>-S<n>-F<n>`）
+- 一个切片（S-F）一个分支（产品切片 `feature/s<n>-f<n>-<slug>`；横切 `refactor/<slug>`，见 git-branch）
 - `计划/` 只是本文件的阶段拆分，不允许出现第二份任务清单
 
 ### 02-Architecture / 系统架构
@@ -208,7 +209,7 @@ Keep a Changelog + SemVer；写入校验见 `git-commit` 的 CHANGELOG 模式。
 
 | 阶段 | 产出 | 写入目标 |
 |---|---|---|
-| to-prd | PRD | `01-Requirements/PRD-F<nn>-<名>.md` |
+| to-prd | PRD | `01-Requirements/PRD-<S 阶段>[-F 功能]-<slug>.md` |
 | to-issues | 开发计划 | `07-MVP/开发计划.md` |
 | 编码 → code-review | ADR | `05-ADR/ADR-<nnn>-<名>.md` |
 | verification | 功能地图 + 驱动脚本 | `08-Testing/功能地图.md` + `scripts/verify.*` |
@@ -221,7 +222,7 @@ Keep a Changelog + SemVer；写入校验见 `git-commit` 的 CHANGELOG 模式。
 2. 若已有代码：从目录结构生成 `系统架构.md`，从 schema 生成 `数据库设计.md`，从包配置生成 `部署指南.md`。
 3. 画架构图前先读 `references/架构视图指南.md`，只画已触发条件的视图（默认系统架构 + 数据流两张）。
 4. 生成 `README.md` 导航表，只链接实际存在的文件。
-5. 确定项目码并写入 `07-MVP/实施概览.md`。
+5. 确定是否写项目码（单项目仓库不写）并写入 `07-MVP/实施概览.md`。
 
 ## Agent 查阅顺序
 

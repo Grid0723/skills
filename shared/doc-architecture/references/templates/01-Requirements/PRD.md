@@ -1,6 +1,6 @@
-# PRD-F<nn>: <功能名>
+# PRD: <切片或功能名>
 
-> 命名：`PRD-F<nn>-<功能名>.md`（如 `PRD-F02-编辑菜单.md`）；`F<nn>` 与 `to-issues` 的功能编号一致。
+> 命名：`PRD-<S 阶段>[-F 功能]-<slug>.md`（切片 PRD 如 `PRD-S1-F2-edit-menu.md`，横切阶段无 F 如 `PRD-E4-filename.md`）；切片（S-F）与功能 PRD 同模板，用 slug 区分；存量 PRD 不改名。
 
 ## 目标
 

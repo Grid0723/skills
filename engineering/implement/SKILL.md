@@ -1,6 +1,6 @@
 ---
 name: implement
-description: 执行开发计划中的 Task——单任务模式（默认）或阶段批量模式（显式指定 S<n>），驱动 tdd → code-review → commit。Use when the user says "执行 Task"、"开始编码"、"实现 CF-S1-F2-T3"、"跑完 S1".
+description: 执行开发计划中的 Task——单任务模式（默认）或阶段批量模式（显式指定 S<n>），驱动 tdd → code-review → commit。Use when the user says "执行 Task"、"开始编码"、"实现 S1-F2-T3"、"跑完 S1".
 ---
 
 # implement
@@ -21,7 +21,7 @@ description: 执行开发计划中的 Task——单任务模式（默认）或�
 
 | 用户输入 | 模式 |
 |---|---|
-| `CF-S1-F2-T3` 或"执行这个 Task" | 单任务模式 |
+| `S1-F2-T3` 或"执行这个 Task" | 单任务模式 |
 | `S1` / "跑完 S1" / "批量执行阶段 S1" | 批量模式（必须显式阶段号） |
 | "开始编码" / "继续"（无编号） | 先读计划，列出下一步 Task，等确认后按单任务执行 |
 
@@ -30,7 +30,7 @@ description: 执行开发计划中的 Task——单任务模式（默认）或�
 ## 前置读取
 
 1. `docs/07-MVP/开发计划.md` — 定位 Task 原文、依赖、`Done when`
-2. `docs/01-Requirements/PRD-F<nn>-*.md` — 对应功能的接缝与范围
+2. `docs/01-Requirements/PRD-<S 阶段>[-F 功能]-<slug>.md` — 当前切片 / 功能 PRD 的接缝与范围（按开发计划登记的 PRD 文件名读取；存量 PRD 按其既有文件名）
 3. `docs/05-ADR/` — 与当前功能相关的决策
 4. `docs/08-Testing/功能地图.md` — 存在时读取冒烟路径与驱动脚本位置
 5. 当前分支与工作区状态（`git status -sb`）
@@ -43,7 +43,7 @@ description: 执行开发计划中的 Task——单任务模式（默认）或�
 
 - 找到 Task 编号对应的原文
 - 读取行末 `依赖:`（省略视为无依赖），逐个确认引用的 Task 已 `[x]`
-- 检查分支：应为 `feature/<项目码>-S<n>-F<n>`
+- 检查分支：产品切片 `feature/s<n>-f<n>-<slug>`；横切 `refactor/<slug>`；修复 `fix/<slug>`（见 git-branch）
 - 依赖未完成或不满足 → 停下说明，不强行执行
 
 - 完成标准：依赖与前置条件全部满足

@@ -6,6 +6,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **口径回填（编号与分支）**：同步 `engineering/to-issues`、`engineering/implement`、`engineering/README.md`、两份使用手册与 `shared/doc-architecture` 的残留旧口径——分支改为 `feature/s<n>-f<n>-<slug>` / `refactor/<slug>` / `fix/<slug>`，单项目不写项目码前缀；编号体系补「存量 `<S>.<n>-T<n>` 豁免、不得新增」；示例去掉 `CF-` 项目码
+- **PRD 命名统一**：`PRD-<S 阶段>[-F 功能]-<slug>.md`；切片 = S-F，切片 PRD 默认；横切阶段可省 F；功能 PRD 同模板同命名、slug 区分；存量 PRD 不改名；同步 `to-prd`（含 prd-template）、`to-issues`、`doc-architecture`（含 PRD / 开发计划模板、templates README、功能架构视图）、`implement`、`grid`、两份使用手册、`Grid编排器设计` 与 `code-review` 审查示例
+
 ## [2.4.1] - 2026-12-17
 
 ### Fixed
