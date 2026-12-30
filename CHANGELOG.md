@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+## [2.4.3] - 2026-12-30
+
+### Changed
+
+- **Gotchas 回填**：`engineering/grid` 补「主会话 Plan 模式派发写入型子代理会被禁写」「任务收尾主动问是否跑 retro」；`git/git-push` 补「发布 tag 用 `vX.Y.Z` 且与 CHANGELOG 版本一致，不得用阶段号」；`knowledge/vault-lint` 补「批量归位/提炼结束后收尾先跑 vault-lint 自检」
+
 ## [2.4.2] - 2026-12-18
 
 ### Fixed
