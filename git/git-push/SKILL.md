@@ -93,3 +93,4 @@ git push --tags   # 慎用，确认无脏 tag
 - 工作区有未提交改动就 push → 先提交或明确告知用户"不会推这些内容"
 - behind 状态直接 push → 必然 rejected，先 `pull --rebase`
 - 打了 tag 却没推 → `git push` 不会自动推 tag，必须显式 `push origin vX.Y.Z`
+- 用阶段号（如 `e5`）或随意命名发布 tag → 里程碑用 `s<n>`、发布用 `vX.Y.Z`，并与 CHANGELOG 版本号一致
